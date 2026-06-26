@@ -1,1008 +1,162 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cielo Ads — Meta Campaign Hub</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#08090a;--lime:#c2f74b;--teal:#2fe6b0;--orange:#ff8a4c;--blue:#5b9dff;
-  --red:#ff6b5e;--green:#9fe870;--purple:#b388ff;
-  --muted:#6b7268;--muted2:#8b918b;--text:#f4f6f4;--text2:#cfd4cf;--text3:#aeb4ae;
-  --surface:rgba(255,255,255,.05);--surface2:rgba(255,255,255,.032);
-  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.13);
-  --card-bg:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));
-  --card-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 8px 28px rgba(0,0,0,.38);
-}
-body{font-family:'Manrope',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
-::-webkit-scrollbar{width:6px;height:6px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:99px}
-
-/* ── LOADING ── */
-.loading-overlay{position:fixed;inset:0;background:rgba(8,9,10,.97);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
-.loading-spinner{width:28px;height:28px;border:2px solid rgba(255,255,255,.06);border-top-color:var(--lime);border-radius:50%;animation:spin .8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.loading-text{font-size:11px;color:var(--muted);letter-spacing:.5px;font-weight:500}
-
-/* ── SHELL / ORBS ── */
-.shell{position:relative;overflow-x:hidden;min-height:100vh}
-.orb{position:absolute;border-radius:50%;pointer-events:none;z-index:0}
-.orb-1{top:-200px;left:-120px;width:520px;height:520px;background:radial-gradient(circle,rgba(47,230,176,.10),transparent 70%)}
-.orb-2{top:60px;right:-160px;width:580px;height:580px;background:radial-gradient(circle,rgba(91,157,255,.07),transparent 70%)}
-.orb-3{bottom:-220px;left:28%;width:600px;height:480px;background:radial-gradient(circle,rgba(194,247,75,.05),transparent 70%)}
-.content{position:relative;z-index:1;max-width:1520px;margin:0 auto;padding:22px 26px 64px}
-
-/* ── HEADER ── */
-.hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
-.hdr-left{display:flex;align-items:center;gap:18px}
-.logo{display:flex;align-items:center;gap:11px}
-.logo-icon{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--teal),var(--lime));display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(194,247,75,.25);flex-shrink:0}
-.logo-diamond{width:11px;height:11px;background:var(--bg);transform:rotate(45deg);border-radius:2px}
-.logo-text{display:flex;flex-direction:column;line-height:1.15}
-.logo-name{font-weight:800;font-size:15.5px}
-.logo-sub{font-size:10.5px;color:var(--muted);letter-spacing:.3px}
-.nav-pills{display:flex;gap:4px}
-.nav-pill{padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted);background:transparent;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:all .15s}
-.nav-pill.active{font-weight:700;background:rgba(194,247,75,.11);border-color:rgba(194,247,75,.22);color:var(--lime)}
-.nav-pill:hover:not(.active){color:var(--text2)}
-.hdr-right{display:flex;align-items:center;gap:10px}
-.search-pill{display:flex;align-items:center;gap:9px;padding:8px 14px;border-radius:999px;background:var(--surface);border:1px solid var(--border);min-width:180px}
-.search-dot{width:12px;height:12px;border:1.5px solid var(--muted2);border-radius:99px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-.search-text{font-size:12px;color:var(--muted)}
-.export-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:999px;background:var(--lime);color:#080b08;font-weight:700;font-size:12.5px;border:1px solid rgba(255,255,255,.2);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 4px 16px rgba(0,0,0,.4);cursor:pointer;font-family:inherit;transition:filter .15s}
-.export-btn:hover{filter:brightness(1.08)}
-.sync-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:var(--surface);color:var(--muted2);font-weight:600;font-size:12px;border:1px solid var(--border);cursor:pointer;font-family:inherit;transition:all .15s}
-.sync-btn:hover{color:var(--text2);border-color:var(--border2)}
-.sync-btn:disabled{opacity:.5;cursor:not-allowed}
-.sync-info{font-size:11px;color:var(--muted);white-space:nowrap}
-.avatar{width:34px;height:34px;border-radius:999px;background:linear-gradient(135deg,#2e332e,#171a17);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:var(--text2);flex-shrink:0}
-
-/* ── SUB-HEADER ── */
-.sub-hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
-.sub-hdr-title{font-size:19px;font-weight:800;letter-spacing:-.3px}
-.sub-hdr-sub{font-size:12px;color:var(--muted);margin-top:3px}
-.sub-hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.date-pill{display:flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;background:var(--surface);border:1px solid var(--border)}
-.date-text{font-size:12px;color:var(--text2);font-weight:600}
-.ctrl-group{display:flex;align-items:center;gap:6px}
-.ctrl-label{font-size:11px;color:var(--muted);font-weight:600}
-.seg-wrap{display:flex;gap:2px;padding:3px;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.06);border-radius:12px}
-.seg-btn{padding:6px 13px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);background:transparent;border:1px solid transparent;font-family:inherit;transition:all .15s;white-space:nowrap}
-.seg-btn:hover:not(.active){color:var(--text2)}
-.seg-btn.active{font-weight:700;color:var(--lime);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:0 1px 2px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.17) inset;border-color:rgba(255,255,255,.05)}
-
-/* ── KPI GRID ── */
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
-.kpi-card{background:var(--card-bg);border:1px solid var(--border);border-radius:18px;box-shadow:var(--card-shadow);padding:16px 18px;display:flex;flex-direction:column;gap:12px}
-.kpi-top{display:flex;align-items:center;justify-content:space-between}
-.kpi-label{font-size:12px;font-weight:600;color:var(--muted2)}
-.kpi-dot{width:8px;height:8px;border-radius:99px;flex-shrink:0}
-.kpi-mid{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
-.kpi-val{font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:600;letter-spacing:-.5px;line-height:1}
-.kpi-bot{display:flex;align-items:center;gap:8px}
-.kpi-delta{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px}
-.kpi-sub{font-size:11px;color:var(--muted)}
-
-/* ── CARD ── */
-.card{background:var(--card-bg);border:1px solid var(--border);border-radius:20px;box-shadow:var(--card-shadow);padding:18px;display:flex;flex-direction:column;gap:14px}
-.card-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.card-title{font-size:13.5px;font-weight:700}
-.card-sub{font-size:11px;color:var(--muted);margin-top:2px}
-.card-badge{font-size:11px;font-weight:700;color:var(--muted2);background:rgba(255,255,255,.06);padding:3px 8px;border-radius:99px;flex-shrink:0;margin-top:1px}
-
-/* ── MAIN PANELS ROW 1 ── */
-.panels-top{display:flex;gap:16px;align-items:stretch;margin-bottom:16px}
-.panel-acc{width:258px;flex-shrink:0;display:flex;flex-direction:column}
-.panel-chart{flex:1;min-width:0;display:flex;flex-direction:column}
-.panel-brands{width:272px;flex-shrink:0;display:flex;flex-direction:column}
-.panel-acc>.card,.panel-chart>.card,.panel-brands>.card{flex:1}
-
-/* ── ACCOUNTS ── */
-.acc-list{display:flex;flex-direction:column;gap:10px;flex:1;justify-content:space-between}
-.acc-item{background:rgba(255,255,255,.028);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px;transition:background .15s,border-color .15s}
-.acc-item:hover{background:rgba(255,255,255,.05);border-color:var(--border2)}
-.acc-top{display:flex;align-items:center;gap:9px}
-.acc-avatar{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;flex-shrink:0;border:1px solid rgba(255,255,255,.08)}
-.acc-info{flex:1;min-width:0;display:flex;flex-direction:column}
-.acc-name{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.acc-cur{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.3px}
-.acc-status{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:99px;white-space:nowrap;flex-shrink:0}
-.acc-status-dot{width:5px;height:5px;border-radius:99px}
-.acc-row2{display:flex;align-items:baseline;justify-content:space-between}
-.acc-gasto{display:flex;flex-direction:column;gap:1px}
-.acc-gasto-lbl{font-size:10px;color:var(--muted)}
-.acc-gasto-val{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:600}
-.acc-stats{display:flex;gap:10px}
-.acc-stat{display:flex;flex-direction:column;align-items:flex-end}
-.acc-stat-lbl{font-size:10px;color:var(--muted)}
-.acc-stat-val{font-size:12px;font-weight:600;color:var(--text2)}
-.acc-bar-bg{height:4px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:3px}
-.acc-bar-fill{height:100%;border-radius:99px}
-
-/* ── CHART ── */
-.chart-legend{display:flex;gap:12px;flex-wrap:wrap}
-.chart-legend-item{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--text3)}
-.chart-legend-dot{width:8px;height:8px;border-radius:3px;flex-shrink:0}
-.chart-wrap{position:relative;display:flex;align-items:flex-end;gap:0;width:100%;flex:1;min-height:180px;padding-top:12px;background-image:repeating-linear-gradient(to top,rgba(255,255,255,.045) 0 1px,transparent 1px 50px);background-position:bottom}
-.chart-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;position:relative}
-.chart-col-inner{position:relative;width:100%;height:178px;display:flex;align-items:flex-end;justify-content:center}
-.chart-tooltip{position:absolute;top:-2px;left:50%;transform:translateX(-50%);background:#1c201c;border:1px solid rgba(255,255,255,.14);padding:5px 9px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:600;white-space:nowrap;box-shadow:0 8px 22px rgba(0,0,0,.6);z-index:9;display:none;pointer-events:none}
-.chart-bar{width:60%;max-width:24px;display:flex;flex-direction:column-reverse;border-radius:5px 5px 3px 3px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.4)}
-.chart-seg{border-top:1.5px solid rgba(8,10,9,.5)}
-.chart-lbl{font-size:10px;color:var(--muted);font-weight:600}
-
-/* ── BRANDS ── */
-.brand-list{display:flex;flex-direction:column;gap:1px;flex:1;justify-content:space-evenly}
-.brand-row{display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:10px;cursor:pointer;border:1px solid transparent;transition:all .1s}
-.brand-row:hover{background:rgba(255,255,255,.045);border-color:var(--border)}
-.brand-rank{font-size:10.5px;font-weight:700;color:var(--muted);width:14px;text-align:center;flex-shrink:0}
-.brand-chip{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;min-width:34px;text-align:center;flex-shrink:0}
-.brand-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
-.brand-name-row{display:flex;justify-content:space-between;gap:4px;align-items:baseline}
-.brand-name{font-size:11.5px;font-weight:600;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand-msgs{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;flex-shrink:0}
-.brand-bar{height:4px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
-.brand-bar-fill{height:100%;border-radius:99px}
-
-/* ── MAIN PANELS ROW 2 ── */
-.panels-bottom{display:flex;gap:16px;align-items:stretch}
-.panel-exc{width:360px;flex-shrink:0;display:flex;flex-direction:column}
-.panel-table{flex:1;min-width:0;display:flex;flex-direction:column}
-.panel-exc>.card,.panel-table>.card{flex:1}
-
-/* ── EXCURSIONS ── */
-.exc-list{display:flex;flex-direction:column;gap:11px;flex:1;justify-content:space-between}
-.exc-row{display:flex;align-items:center;gap:11px}
-.exc-name{font-size:12px;color:var(--text2);width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}
-.exc-bar-wrap{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
-.exc-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--lime))}
-.exc-msgs{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;width:52px;text-align:right;flex-shrink:0}
-
-/* ── TABLE ── */
-.tbl-head{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr 1fr;gap:8px;padding:0 8px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
-.tbl-body{display:flex;flex-direction:column}
-.tbl-hcell{font-size:11px;font-weight:700;letter-spacing:.2px;color:var(--muted);cursor:pointer;display:flex;gap:4px;align-items:center;user-select:none;white-space:nowrap}
-.tbl-hcell.active{color:var(--lime)}
-.tbl-hcell.right{justify-content:flex-end}
-.tbl-hcell.no-sort{cursor:default}
-.tbl-row{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr 1fr;gap:8px;padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.04);align-items:center;transition:background .1s}
-.tbl-row:hover{background:rgba(255,255,255,.025)}
-.tbl-cell{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tbl-mono{font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right;color:var(--text2)}
-.tbl-cpl{font-family:'JetBrains Mono',monospace;font-size:12px;text-align:right;color:var(--lime)}
-.tbl-tags{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
-.tbl-tag{font-size:10px;font-weight:700;color:var(--text3);background:rgba(255,255,255,.07);padding:2px 6px;border-radius:6px;white-space:nowrap}
-.ver-mas-wrap{padding:14px 8px 0;display:flex;justify-content:center}
-.ver-mas-btn{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:var(--text3);font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
-.ver-mas-btn:hover{background:rgba(255,255,255,.09);color:var(--text2);border-color:var(--border2)}
-
-/* ── DRAWER ── */
-.drawer-overlay{position:fixed;inset:0;background:rgba(4,6,5,.55);backdrop-filter:blur(3px);z-index:50;display:flex;justify-content:flex-end;animation:fadeIn .2s ease}
-.drawer-panel{width:420px;max-width:92vw;height:100%;background:linear-gradient(180deg,#101410,#0b0e0b);border-left:1px solid rgba(255,255,255,.09);box-shadow:-24px 0 70px rgba(0,0,0,.55);padding:22px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;animation:drawerIn .32s cubic-bezier(.22,1,.36,1)}
-.drawer-hdr{display:flex;align-items:center;gap:12px}
-.drawer-chip{font-size:13px;font-weight:800;padding:7px 12px;border-radius:9px}
-.drawer-info{display:flex;flex-direction:column;flex:1;min-width:0}
-.drawer-name{font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drawer-sub-txt{font-size:11.5px;color:var(--muted)}
-.drawer-x{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;color:var(--text2);cursor:pointer;font-size:14px;flex-shrink:0;transition:background .15s;font-family:inherit}
-.drawer-x:hover{background:rgba(255,255,255,.12)}
-.drawer-stats{display:flex;gap:10px}
-.drawer-stat{flex:1;background:rgba(255,255,255,.032);border:1px solid var(--border);border-radius:14px;padding:13px}
-.drawer-stat-lbl{font-size:11px;color:var(--muted)}
-.drawer-stat-val{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;margin-top:4px}
-.drawer-exc-title{font-size:11.5px;font-weight:700;color:var(--text3)}
-.drawer-exc-list{display:flex;flex-direction:column;gap:6px}
-.drawer-exc-item{padding:11px;border-radius:11px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05)}
-.drawer-exc-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
-.drawer-exc-name{font-size:12.5px;font-weight:600}
-.drawer-exc-msgs{font-family:'JetBrains Mono',monospace;font-size:12.5px}
-.drawer-exc-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
-.drawer-exc-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--lime))}
-
-@keyframes drawerIn{from{transform:translateX(36px);opacity:0}to{transform:translateX(0);opacity:1}}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-
-@media(max-width:1100px){
-  .panel-brands{width:240px}
-  .panel-acc{width:230px}
-}
-@media(max-width:900px){
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
-  .panels-top{flex-direction:column}
-  .panel-acc,.panel-brands,.panel-chart{width:100%}
-  .panels-bottom{flex-direction:column}
-  .panel-exc{width:100%}
-  .nav-pills{display:none}
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cielo Ads — Meta Campaign Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- config.js carga antes del módulo y setea window.META_CONFIG con los tokens -->
+  <script src="/config.js"></script>
 </head>
 <body>
+  <!-- LOADING -->
+  <div id="loading-overlay" class="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div id="loading-text" class="loading-text">Conectando con Meta…</div>
+  </div>
 
-<!-- Loading overlay -->
-<div id="loading" class="loading-overlay">
-  <div class="loading-spinner"></div>
-  <div class="loading-text">Conectando con Meta Ads…</div>
-</div>
+  <!-- DRAWER -->
+  <div id="drawer-container"></div>
 
-<div class="shell">
-  <div class="orb orb-1"></div>
-  <div class="orb orb-2"></div>
-  <div class="orb orb-3"></div>
+  <div class="shell">
+    <!-- Orbs de fondo -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
 
-  <div class="content">
+    <div class="content">
+      <!-- HEADER -->
+      <header class="hdr">
+        <div class="hdr-left">
+          <div class="logo">
+            <div class="logo-icon"><div class="logo-diamond"></div></div>
+            <div class="logo-text">
+              <span class="logo-name">Cielo Ads</span>
+              <span class="logo-sub">Meta Campaign Hub</span>
+            </div>
+          </div>
+          <nav class="nav-pills">
+            <button class="nav-pill active">Dashboard</button>
+            <button class="nav-pill">Campañas</button>
+            <button class="nav-pill">Creativos</button>
+          </nav>
+        </div>
+        <div class="hdr-right">
+          <div class="search-pill">
+            <span class="search-dot"></span>
+            <span class="search-text">Buscar campaña…</span>
+          </div>
+          <span id="sync-info" class="sync-info">—</span>
+          <button id="sync-btn" class="sync-btn">↻ Actualizar</button>
+          <button class="export-btn">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M12 16V4M6 10l6 6 6-6M4 20h16"/></svg>
+            Exportar
+          </button>
+          <div class="avatar">CS</div>
+        </div>
+      </header>
 
-    <!-- Header -->
-    <header class="hdr">
-      <div class="hdr-left">
-        <div class="logo">
-          <div class="logo-icon"><div class="logo-diamond"></div></div>
-          <div class="logo-text">
-            <span class="logo-name">Cielo Ads</span>
-            <span class="logo-sub">Meta Campaign Hub</span>
+      <!-- SUB-HEADER -->
+      <div class="sub-hdr">
+        <div>
+          <div class="sub-hdr-title">Performance de Campañas</div>
+          <div class="sub-hdr-sub">Adventure Center · 14 marcas · 4 cuentas publicitarias</div>
+        </div>
+        <div class="sub-hdr-right">
+          <div class="date-pill">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span id="date-text" class="date-text">—</span>
+          </div>
+          <div class="ctrl-group">
+            <span class="ctrl-label">Período</span>
+            <div class="seg-wrap">
+              <button class="seg-btn" data-period="today">Hoy</button>
+              <button class="seg-btn" data-period="week">7 días</button>
+              <button class="seg-btn active" data-period="month">Este mes</button>
+              <button class="seg-btn" data-period="ytd">Este año</button>
+            </div>
           </div>
         </div>
-        <nav class="nav-pills">
-          <button class="nav-pill active">Resumen</button>
-          <button class="nav-pill">Campañas</button>
-          <button class="nav-pill">Audiencias</button>
-          <button class="nav-pill">Reportes</button>
-        </nav>
       </div>
-      <div class="hdr-right">
-        <div class="search-pill">
-          <span class="search-dot"></span>
-          <span class="search-text">Buscar campaña…</span>
+
+      <!-- KPI GRID -->
+      <div id="kpi-grid" class="kpi-grid"></div>
+
+      <!-- PANELS FILA 1 -->
+      <div class="panels-top">
+        <div class="panel-acc">
+          <div class="card">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title">Cuentas publicitarias</div>
+                <div class="card-sub">Estado y gasto por cuenta</div>
+              </div>
+              <span class="card-badge">4</span>
+            </div>
+            <div id="acc-list" class="acc-list"></div>
+          </div>
         </div>
-        <button class="export-btn">↓ Exportar</button>
-        <span class="sync-info" id="sync-info"></span>
-        <button class="sync-btn" id="refresh-btn" onclick="refreshData()">↻ Sync</button>
-        <div class="avatar">CL</div>
-      </div>
-    </header>
 
-    <!-- Sub-header -->
-    <div class="sub-hdr">
-      <div>
-        <div class="sub-hdr-title">Resumen de campañas</div>
-        <div class="sub-hdr-sub">Rendimiento Meta Ads · Adventure Center · Bariloche</div>
-      </div>
-      <div class="sub-hdr-right">
-        <div class="date-pill">
-          <span class="date-text" id="date-text">—</span>
+        <div class="panel-chart">
+          <div class="card">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title">Mensajes por mes</div>
+                <div class="card-sub">Acumulado año en curso</div>
+              </div>
+              <div id="chart-legend" class="chart-legend"></div>
+            </div>
+            <div id="chart-wrap" class="chart-wrap"></div>
+          </div>
         </div>
-        <div class="ctrl-group">
-          <span class="ctrl-label">Período</span>
-          <div class="seg-wrap" id="period-seg"></div>
-        </div>
-      </div>
-    </div>
 
-    <!-- KPI Cards -->
-    <div class="kpi-grid" id="kpi-grid"></div>
-
-    <!-- Fila 1: Cuentas | Gráfico mensual | Marcas -->
-    <div class="panels-top">
-      <div class="panel-acc"  id="panel-acc"></div>
-      <div class="panel-chart" id="panel-chart"></div>
-      <div class="panel-brands" id="panel-brands"></div>
-    </div>
-
-    <!-- Fila 2: Top excursiones | Detalle tabla -->
-    <div class="panels-bottom">
-      <div class="panel-exc"   id="panel-exc"></div>
-      <div class="panel-table" id="panel-table"></div>
-    </div>
-
-  </div>
-</div>
-
-<!-- Drawer -->
-<div id="drawer-overlay" style="display:none" class="drawer-overlay" onclick="closeDrawer()">
-  <div class="drawer-panel" onclick="event.stopPropagation()">
-    <div id="drawer-content"></div>
-  </div>
-</div>
-
-<script src="config.js"></script>
-<script>
-// ════════════════════════════════════════════════════
-// CONSTANTES
-// ════════════════════════════════════════════════════
-const API_BASE = 'https://graph.facebook.com/v21.0';
-const MESES    = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-const MESES_IDX = MESES.reduce((o,m,i)=>({...o,[m]:i}),{});
-const TABLE_ROWS_INIT = 8;
-
-const BRAND_COLORS = {
-  'Centro de Reservas':'#c2f74b','Turismo Bariloche':'#2fe6b0','Adventure Center':'#ff8a4c',
-  'Passeios Bariloche':'#5b9dff','Bariloche Excursiones':'#b388ff','General':'#7c827c',
-  'TB Brasil':'#ffd166','Turismo Patagonia':'#ff6b5e','Patagonia Booking':'#4ade80',
-  'Rafting':'#60a5fa','Cabalgatas':'#f472b6','Tur Central':'#e9c46a',
-};
-const BRAND_CODES = {
-  'Centro de Reservas':'CDR','Turismo Bariloche':'TB','Adventure Center':'ADV',
-  'Passeios Bariloche':'PAS','Bariloche Excursiones':'BE','General':'GEN',
-  'TB Brasil':'TB BR','Turismo Patagonia':'TP','Patagonia Booking':'PB',
-  'Rafting':'RAF','Cabalgatas':'CAB','Tur Central':'TC',
-};
-const ACC_BUDGETS = {
-  '585100972496931':20000000,'946831613383716':20000000,
-  '681859433781194':16000,'488232131974230':10000000,
-};
-
-const BRAND_ACCOUNTS = {
-  'Centro de Reservas':    { ids:['585100'],              campaignFilter:n=>/^cdr[\s\-_]/i.test(n) },
-  'Turismo Bariloche':     { ids:['585100'],              campaignFilter:n=>/^tb[\s\-_]/i.test(n) },
-  'Adventure Center':      { ids:['585100'],              campaignFilter:n=>/^advc?[\s\-_]/i.test(n) },
-  'Passeios Bariloche':    { ids:['681859'],              campaignFilter:n=>/passei/i.test(n) },
-  'Bariloche Excursiones': { ids:['585100'],              campaignFilter:n=>/^be[\s\-_]/i.test(n) },
-  'General':               { ids:['585100'],              campaignFilter:n=>/^general[\s\-_]/i.test(n) },
-  'TB Brasil':             { ids:['681859'],              campaignFilter:n=>/^tb[\s\-_]/i.test(n) },
-  'Turismo Patagonia':     { ids:['585100','946831'],     campaignFilter:n=>/^tp[\s\-_]/i.test(n) },
-  'Patagonia Booking':     { ids:['585100','946831','681859'], campaignFilter:n=>/^pb[\s\-_]/i.test(n) },
-  'Rafting':               { ids:['488232'] },
-  'Cabalgatas':            { ids:['585100'],              campaignFilter:n=>/^cab[\s\-_]/i.test(n) },
-  'Tur Central':           { ids:['585100','946831'],     campaignFilter:n=>/^tc[\s\-_]/i.test(n) },
-};
-
-// ════════════════════════════════════════════════════
-// DATOS ESTÁTICOS
-// ════════════════════════════════════════════════════
-const BY_EXCURSION = [
-  {name:'Circuito Chico',      msgs:77250, clicks:70200, brands:[{name:'Centro de Reservas',msgs:74764},{name:'Patagonia Booking',msgs:765},{name:'Bariloche Excursiones',msgs:1068},{name:'Turismo Patagonia',msgs:496},{name:'Tur Central',msgs:157}]},
-  {name:'Isla Victoria',       msgs:54577, clicks:62100, brands:[{name:'Centro de Reservas',msgs:50466},{name:'Turismo Patagonia',msgs:2207},{name:'Patagonia Booking',msgs:1249},{name:'Adventure Center',msgs:655}]},
-  {name:'Kayak',               msgs:9762,  clicks:11200, brands:[{name:'Centro de Reservas',msgs:9762}]},
-  {name:'Paquete',             msgs:8682,  clicks:9100,  brands:[{name:'Passeios Bariloche',msgs:4998},{name:'TB Brasil',msgs:3684}]},
-  {name:'Paquete 3 Exc.',      msgs:4481,  clicks:4800,  brands:[{name:'Turismo Bariloche',msgs:4481}]},
-  {name:'Cabalgatas',          msgs:3695,  clicks:3800,  brands:[{name:'Cabalgatas',msgs:2952},{name:'Patagonia Booking',msgs:390},{name:'Adventure Center',msgs:327},{name:'Turismo Patagonia',msgs:26}]},
-  {name:'General Terrestres',  msgs:3433,  clicks:4200,  brands:[{name:'Turismo Bariloche',msgs:3433}]},
-  {name:'San Martín 7 Lagos',  msgs:2098,  clicks:2500,  brands:[{name:'Centro de Reservas',msgs:1828},{name:'Turismo Patagonia',msgs:270}]},
-  {name:'Rafting Light',       msgs:2007,  clicks:2300,  brands:[{name:'Rafting',msgs:1313},{name:'Bariloche Excursiones',msgs:694}]},
-  {name:'Rafting Al Límite',   msgs:1725,  clicks:2100,  brands:[{name:'Rafting',msgs:833},{name:'Bariloche Excursiones',msgs:729},{name:'Turismo Bariloche',msgs:163}]},
-  {name:'Puerto Blest',        msgs:1247,  clicks:1400,  brands:[{name:'Adventure Center',msgs:1021},{name:'Patagonia Booking',msgs:226}]},
-  {name:'Piedras Blancas',     msgs:1196,  clicks:1400,  brands:[{name:'Adventure Center',msgs:1090},{name:'Turismo Patagonia',msgs:94},{name:'Tur Central',msgs:12}]},
-  {name:'Bautismo de Ski',     msgs:1090,  clicks:1300,  brands:[{name:'Adventure Center',msgs:543},{name:'Turismo Patagonia',msgs:318},{name:'Bariloche Excursiones',msgs:229}]},
-  {name:'Cerro Tronador',      msgs:928,   clicks:1100,  brands:[{name:'Adventure Center',msgs:756},{name:'Tur Central',msgs:124},{name:'Patagonia Booking',msgs:48}]},
-  {name:'General ADC',         msgs:699,   clicks:820,   brands:[{name:'Adventure Center',msgs:699}]},
-  {name:'Cerro Lopez',         msgs:568,   clicks:680,   brands:[{name:'Centro de Reservas',msgs:568}]},
-  {name:'Piedras Blancas Noc.',msgs:438,   clicks:490,   brands:[{name:'Centro de Reservas',msgs:300},{name:'Adventure Center',msgs:138}]},
-  {name:'La Cueva Diurno',     msgs:379,   clicks:450,   brands:[{name:'Centro de Reservas',msgs:211},{name:'Tur Central',msgs:100},{name:'Adventure Center',msgs:68}]},
-  {name:'Laguna Congelada',    msgs:293,   clicks:350,   brands:[{name:'Turismo Patagonia',msgs:233},{name:'Adventure Center',msgs:57},{name:'Patagonia Booking',msgs:3}]},
-  {name:'Moto Nieve Cueva',    msgs:289,   clicks:340,   brands:[{name:'Centro de Reservas',msgs:289}]},
-  {name:'Rafting Gral',        msgs:251,   clicks:320,   brands:[{name:'Rafting',msgs:251}]},
-  {name:'La Cueva Nocturna',   msgs:223,   clicks:280,   brands:[{name:'Centro de Reservas',msgs:220},{name:'Tur Central',msgs:3}]},
-  {name:'Winter Night',        msgs:196,   clicks:240,   brands:[{name:'Adventure Center',msgs:191},{name:'Tur Central',msgs:5}]},
-  {name:'Winterpark',          msgs:177,   clicks:220,   brands:[{name:'Adventure Center',msgs:177}]},
-  {name:'La Cueva Afterski',   msgs:138,   clicks:180,   brands:[{name:'Adventure Center',msgs:104},{name:'Centro de Reservas',msgs:34}]},
-  {name:'Lopez Culipatin',     msgs:126,   clicks:160,   brands:[{name:'Turismo Patagonia',msgs:126}]},
-  {name:'Cena Nórdica',        msgs:103,   clicks:130,   brands:[{name:'Bariloche Excursiones',msgs:103}]},
-  {name:'Canopy',              msgs:101,   clicks:130,   brands:[{name:'Adventure Center',msgs:79},{name:'Tur Central',msgs:22}]},
-  {name:'Traslado Catedral',   msgs:98,    clicks:120,   brands:[{name:'Adventure Center',msgs:98}]},
-  {name:'Rafting V. del Manso',msgs:113,   clicks:140,   brands:[{name:'Rafting',msgs:113}]},
-];
-
-const BY_BRAND_YEAR = [
-  {name:'Centro de Reservas',msgs:137830},{name:'Turismo Bariloche',msgs:9007},
-  {name:'Adventure Center',msgs:8952},{name:'Passeios Bariloche',msgs:5446},
-  {name:'Bariloche Excursiones',msgs:5047},{name:'General',msgs:5034},
-  {name:'TB Brasil',msgs:3684},{name:'Turismo Patagonia',msgs:2244},
-  {name:'Patagonia Booking',msgs:1556},{name:'Rafting',msgs:1263},
-  {name:'Cabalgatas',msgs:883},{name:'Tur Central',msgs:233},
-];
-
-let BY_BRAND_PERIOD = {
-  today: [{name:'TB Brasil',msgs:7},{name:'Tur Central',msgs:4},{name:'Passeios Bariloche',msgs:3},{name:'Turismo Patagonia',msgs:2},{name:'Patagonia Booking',msgs:2}],
-  last7: [{name:'TB Brasil',msgs:194},{name:'Patagonia Booking',msgs:189},{name:'Tur Central',msgs:107},{name:'Turismo Patagonia',msgs:90},{name:'Passeios Bariloche',msgs:70},{name:'Adventure Center',msgs:24},{name:'Turismo Bariloche',msgs:8},{name:'Cabalgatas',msgs:6},{name:'Bariloche Excursiones',msgs:1}],
-  month: [{name:'Patagonia Booking',msgs:702},{name:'TB Brasil',msgs:672},{name:'Turismo Patagonia',msgs:387},{name:'Adventure Center',msgs:329},{name:'Tur Central',msgs:323},{name:'Passeios Bariloche',msgs:280},{name:'Turismo Bariloche',msgs:269},{name:'Bariloche Excursiones',msgs:205},{name:'Cabalgatas',msgs:93},{name:'General',msgs:48},{name:'Centro de Reservas',msgs:2}],
-  year:  BY_BRAND_YEAR.map(b=>({...b})),
-};
-
-const ACCOUNTS_FALLBACK = [
-  {id:'585100972496931',name:'Sergio ADC',currency:'ARS',color:'#c2f74b',tokenKey:'turcentralpatagonia',overrideStatus:'DISABLED',
-   monthly:[{m:'Ene',spent:15762110,imp:6385915,clicks:99957},{m:'Feb',spent:19415006,imp:6782307,clicks:102611},{m:'Mar',spent:17505773,imp:5878712,clicks:86581},{m:'Abr',spent:17743845,imp:7130474,clicks:85612},{m:'May',spent:6627889,imp:2227296,clicks:33033},{m:'Jun',spent:4223830,imp:1010771,clicks:19267}],
-   today:{spent:0,imp:0,clicks:0,msgs:0},last7:{spent:162058,imp:32339,clicks:700,msgs:0},month:{spent:4223830,imp:1010771,clicks:19267,msgs:0},year:{spent:81278453,imp:29415475,clicks:427061,msgs:0}},
-  {id:'946831613383716',name:'Ale Sopran',currency:'ARS',color:'#2fe6b0',tokenKey:'turcentralpatagonia',
-   monthly:[{m:'Ene',spent:23065620,imp:9987863,clicks:125941},{m:'Feb',spent:23553372,imp:7337484,clicks:93790},{m:'Mar',spent:6401864,imp:1745867,clicks:21954},{m:'Abr',spent:15045027,imp:4237137,clicks:66003},{m:'May',spent:0,imp:0,clicks:0},{m:'Jun',spent:444467,imp:69663,clicks:1414}],
-   today:{spent:89522,imp:12989,clicks:228,msgs:0},last7:{spent:534288,imp:87106,clicks:1858,msgs:0},month:{spent:444467,imp:69663,clicks:1414,msgs:0},year:{spent:68510350,imp:23378014,clicks:309102,msgs:0}},
-  {id:'681859433781194',name:'Alex Sopran BR',currency:'BRL',color:'#ff8a4c',tokenKey:'brasil',
-   monthly:[{m:'Ene',spent:0,imp:0,clicks:0},{m:'Feb',spent:0,imp:0,clicks:0},{m:'Mar',spent:0,imp:0,clicks:0},{m:'Abr',spent:11059,imp:469218,clicks:8573},{m:'May',spent:16196,imp:1787393,clicks:20156},{m:'Jun',spent:9907,imp:694396,clicks:10245}],
-   today:{spent:291,imp:11951,clicks:195,msgs:0},last7:{spent:3010,imp:140827,clicks:2682,msgs:0},month:{spent:9907,imp:694396,clicks:10245,msgs:0},year:{spent:37162,imp:2951007,clicks:38974,msgs:0}},
-  {id:'488232131974230',name:'Rafting Adventure',currency:'ARS',color:'#5b9dff',tokenKey:'rafting',overrideStatus:'PAUSED',
-   monthly:[{m:'Ene',spent:7735755,imp:1878658,clicks:21685},{m:'Feb',spent:9533870,imp:2032523,clicks:19033},{m:'Mar',spent:9608227,imp:2427506,clicks:25423},{m:'Abr',spent:146218,imp:33262,clicks:505},{m:'May',spent:0,imp:0,clicks:0},{m:'Jun',spent:0,imp:0,clicks:0}],
-   today:{spent:0,imp:0,clicks:0,msgs:0},last7:{spent:0,imp:0,clicks:0,msgs:0},month:{spent:0,imp:0,clicks:0,msgs:0},year:{spent:27024070,imp:6371949,clicks:66646,msgs:0}},
-];
-
-let ACCOUNTS = [];
-let isRefreshing = false;
-let tableExpanded = false;
-
-// ════════════════════════════════════════════════════
-// ESTADO
-// ════════════════════════════════════════════════════
-const S = { period:'month', sortKey:'mensajes', sortDir:'desc', drawer:null };
-
-function setState(patch) {
-  const prev = { ...S };
-  Object.assign(S, typeof patch === 'function' ? patch(S) : patch);
-  if (S.period !== prev.period)     { renderPeriodSeg(); updateDateText(); renderKPIs(); renderAccounts(); renderBrands(); renderExcursions(); renderTable(); }
-  if (S.sortKey !== prev.sortKey || S.sortDir !== prev.sortDir) renderTable();
-  if (S.drawer  !== prev.drawer)    renderDrawer();
-}
-
-// ════════════════════════════════════════════════════
-// FORMATTERS
-// ════════════════════════════════════════════════════
-const fmtN   = n => Math.round(n).toLocaleString('es-AR');
-const fmtARS = n => '$' + Math.round(n).toLocaleString('es-AR');
-const fmtBRL = n => 'R$ ' + Math.round(n).toLocaleString('es-AR');
-const fmtM   = n => n>=1e6?(n/1e6).toFixed(2).replace('.',',')+' M':n>=1e3?(n/1e3).toFixed(1).replace('.',',')+' K':fmtN(n);
-const hx     = (hex,a) => { const m=hex.replace('#',''); return `rgba(${parseInt(m.slice(0,2),16)},${parseInt(m.slice(2,4),16)},${parseInt(m.slice(4,6),16)},${a})`; };
-
-// ════════════════════════════════════════════════════
-// META API
-// ════════════════════════════════════════════════════
-function getToken(key) { return typeof META_CONFIG!=='undefined' ? META_CONFIG.tokens[key] : null; }
-
-function extractMessages(actions) {
-  if (!Array.isArray(actions)) return 0;
-  const PRIORITY = [
-    'onsite_conversion.messaging_conversation_started_7d',
-    'onsite_conversion.total_messaging_connection',
-    'onsite_conversion.messaging_first_reply',
-    'whatsapp_message',
-  ];
-  for (const t of PRIORITY) {
-    const a = actions.find(a=>a.action_type===t);
-    if (a && parseInt(a.value||0)>0) return parseInt(a.value);
-  }
-  return 0;
-}
-
-async function fetchAccountInfo(acc) {
-  const token = getToken(acc.tokenKey);
-  if (!token) return { status:'UNKNOWN' };
-  try {
-    const res  = await fetch(`${API_BASE}/act_${acc.id}?fields=account_status&access_token=${token}`);
-    const data = await res.json();
-    if (data.error) return { status:'UNKNOWN' };
-    const MAP = {1:'ACTIVE',2:'DISABLED',3:'UNSETTLED',7:'PENDING',9:'IN_GRACE_PERIOD',101:'CLOSED'};
-    return { status: MAP[data.account_status]||'UNKNOWN' };
-  } catch { return { status:'UNKNOWN' }; }
-}
-
-async function fetchInsightsPeriod(acc, preset) {
-  const token = getToken(acc.tokenKey);
-  if (!token) return { spent:0,imp:0,clicks:0,msgs:0 };
-  try {
-    const res  = await fetch(`${API_BASE}/act_${acc.id}/insights?fields=spend,impressions,clicks,actions&date_preset=${preset}&access_token=${token}`);
-    const data = await res.json();
-    if (data.error||!data.data?.[0]) return { spent:0,imp:0,clicks:0,msgs:0 };
-    const d = data.data[0];
-    return { spent:parseFloat(d.spend||0), imp:parseInt(d.impressions||0), clicks:parseInt(d.clicks||0), msgs:extractMessages(d.actions) };
-  } catch { return { spent:0,imp:0,clicks:0,msgs:0 }; }
-}
-
-async function fetchMonthlyInsights(acc) {
-  const token = getToken(acc.tokenKey);
-  if (!token) return [];
-  const year = new Date().getFullYear();
-  const today = new Date().toISOString().split('T')[0];
-  try {
-    const res  = await fetch(`${API_BASE}/act_${acc.id}/insights?fields=spend,impressions,clicks,date_start&time_increment=monthly&time_range={"since":"${year}-01-01","until":"${today}"}&access_token=${token}`);
-    const data = await res.json();
-    if (data.error) return [];
-    return (data.data||[]).map(d=>({
-      m:MESES[new Date(d.date_start+'T12:00:00').getMonth()],
-      spent:parseFloat(d.spend||0), imp:parseInt(d.impressions||0), clicks:parseInt(d.clicks||0),
-    }));
-  } catch { return []; }
-}
-
-async function refreshAllBrandData() {
-  if (typeof META_CONFIG==='undefined') return;
-  const presets = [{key:'today',p:'today'},{key:'last7',p:'last_7d'},{key:'month',p:'this_month'},{key:'year',p:'this_year'}];
-  const shortIds = [...new Set(Object.values(BRAND_ACCOUNTS).flatMap(c=>c.ids))];
-
-  await Promise.allSettled(presets.map(async ({key,p}) => {
-    const results = await Promise.allSettled(shortIds.map(async sid => {
-      const a = META_CONFIG.accounts.find(a=>a.id.startsWith(sid));
-      if (!a) return { sid, ads:[] };
-      const token = META_CONFIG.tokens[a.tokenKey];
-      const res = await fetch(`${API_BASE}/act_${a.id}/ads?fields=name,campaign{name},insights.date_preset(${p}){actions}&limit=500&access_token=${token}`);
-      const d = await res.json();
-      if (d.error||!d.data) return { sid, ads:[] };
-      return { sid, ads:d.data };
-    }));
-    const byId = {};
-    results.forEach(r=>{ if(r.status==='fulfilled') byId[r.value.sid]=r.value.ads; });
-    const totals = {};
-    Object.entries(BRAND_ACCOUNTS).forEach(([brand,cfg]) => {
-      let t = 0;
-      cfg.ids.forEach(sid => {
-        (byId[sid]||[]).forEach(ad => {
-          const camp = ad.campaign?.name||'';
-          if (cfg.campaignFilter&&!cfg.campaignFilter(camp)) return;
-          t += extractMessages(ad.insights?.data?.[0]?.actions);
-        });
-      });
-      if (t>0) totals[brand]=t;
-    });
-    const arr = Object.entries(totals).map(([name,msgs])=>({name,msgs})).sort((a,b)=>b.msgs-a.msgs);
-    const ok = results.some(r=>r.status==='fulfilled'&&r.value.ads.length>0);
-    if (ok&&arr.length) BY_BRAND_PERIOD[key]=arr;
-  }));
-}
-
-async function loadMetaData() {
-  if (typeof META_CONFIG==='undefined') {
-    ACCOUNTS_FALLBACK.forEach(a=>ACCOUNTS.push({...a}));
-    renderAll(); showLoading(false); setSyncInfo('⚠ Sin config.js'); return;
-  }
-  try {
-    const results = await Promise.all(
-      META_CONFIG.accounts.map(async acc => {
-        const fallback = ACCOUNTS_FALLBACK.find(f=>f.id===acc.id)||{};
-        const [info,today,last7,month,year,monthly] = await Promise.all([
-          fetchAccountInfo(acc).catch(()=>({status:'UNKNOWN'})),
-          fetchInsightsPeriod(acc,'today').catch(()=>({spent:0,imp:0,clicks:0,msgs:0})),
-          fetchInsightsPeriod(acc,'last_7d').catch(()=>({spent:0,imp:0,clicks:0,msgs:0})),
-          fetchInsightsPeriod(acc,'this_month').catch(()=>({spent:0,imp:0,clicks:0,msgs:0})),
-          fetchInsightsPeriod(acc,'this_year').catch(()=>({spent:0,imp:0,clicks:0,msgs:0})),
-          fetchMonthlyInsights(acc).catch(()=>[]),
-        ]);
-        return { ...fallback, ...acc, ...info, today, last7, month, year,
-          monthly: monthly.length ? monthly : (fallback.monthly||[]) };
-      })
-    );
-    ACCOUNTS.length = 0;
-    results.forEach(a=>ACCOUNTS.push(a));
-    const t = new Date();
-    setSyncInfo('✓ ' + t.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}));
-    await refreshAllBrandData();
-  } catch(e) {
-    console.error(e);
-    if (!ACCOUNTS.length) ACCOUNTS_FALLBACK.forEach(a=>ACCOUNTS.push({...a}));
-    setSyncInfo('⚠ Error al sync');
-  } finally {
-    showLoading(false);
-    renderAll();
-  }
-}
-
-async function refreshData() {
-  if (isRefreshing) return;
-  isRefreshing = true;
-  const btn = document.getElementById('refresh-btn');
-  if (btn) { btn.disabled=true; btn.textContent='↻ Cargando…'; }
-  ACCOUNTS.length = 0;
-  await loadMetaData();
-  isRefreshing = false;
-  if (btn) { btn.disabled=false; btn.textContent='↻ Sync'; }
-}
-
-// ════════════════════════════════════════════════════
-// HELPERS
-// ════════════════════════════════════════════════════
-function showLoading(v) { const el=document.getElementById('loading'); if(el) el.style.display=v?'':'none'; }
-function setSyncInfo(t) { const el=document.getElementById('sync-info'); if(el) el.textContent=t; }
-function accs()  { return ACCOUNTS.length ? ACCOUNTS : ACCOUNTS_FALLBACK; }
-function pd(acc) { return acc[S.period] || {spent:0,imp:0,clicks:0,msgs:0}; }
-
-function accStatus(acc) {
-  const cfg = typeof META_CONFIG!=='undefined' ? META_CONFIG.accounts?.find(a=>a.id===acc.id) : null;
-  const s = cfg?.overrideStatus || acc.overrideStatus || acc.status || 'UNKNOWN';
-  return { ACTIVE:{label:'Activa',c:'#9fe870'}, DISABLED:{label:'Sin pago',c:'#ff6b5e'}, PAUSED:{label:'Pausada',c:'#f5b94d'} }[s] || {label:'Desconocida',c:'#7c827c'};
-}
-
-function sparkPath(vals) {
-  const d = vals.filter(v=>v>0);
-  if (d.length<2) return '0,22 64,22';
-  const mn=Math.min(...d), mx=Math.max(...d), range=mx-mn||1;
-  return d.map((v,i)=>`${(i/(d.length-1)*64).toFixed(1)},${(22-((v-mn)/range)*22).toFixed(1)}`).join(' ');
-}
-
-function brandList() {
-  const p = BY_BRAND_PERIOD[S.period]||[];
-  return p.length ? p : BY_BRAND_YEAR;
-}
-
-function globalCPL() {
-  const a = accs();
-  const arsAcc = a.filter(x=>x.currency==='ARS');
-  const spend  = arsAcc.reduce((s,x)=>{const d=pd(x);return s+(d.spent||0);},0);
-  const msgs   = brandList().reduce((s,b)=>s+b.msgs,0);
-  return msgs>0 ? spend/msgs : 0;
-}
-
-// ════════════════════════════════════════════════════
-// CONTROLES
-// ════════════════════════════════════════════════════
-const PERIODS = [
-  {id:'today',label:'Hoy'},{id:'last7',label:'7 días'},
-  {id:'month',label:'Este mes'},{id:'year',label:'YTD 2026'},
-];
-
-function renderPeriodSeg() {
-  document.getElementById('period-seg').innerHTML = PERIODS.map(p=>
-    `<button class="seg-btn${S.period===p.id?' active':''}" onclick="setState({period:'${p.id}'})">${p.label}</button>`
-  ).join('');
-}
-
-function updateDateText() {
-  const now = new Date();
-  const d7  = new Date(now); d7.setDate(d7.getDate()-7);
-  const fmt  = (d,opts) => d.toLocaleDateString('es-AR',opts||{day:'2-digit',month:'short'});
-  const m = { today:'Hoy · '+fmt(now), last7:fmt(d7)+' – '+fmt(now),
-    month:now.toLocaleDateString('es-AR',{month:'long',year:'numeric'}), year:'1 ene – '+fmt(now)+' 2026' };
-  document.getElementById('date-text').textContent = m[S.period]||'—';
-}
-
-// ════════════════════════════════════════════════════
-// RENDER — KPIs
-// ════════════════════════════════════════════════════
-function renderKPIs() {
-  const el  = document.getElementById('kpi-grid');
-  const a   = accs();
-  const ars = a.filter(x=>x.currency==='ARS');
-  const brl = a.filter(x=>x.currency==='BRL');
-
-  const sumARS  = ars.reduce((s,x)=>s+(pd(x).spent||0),0);
-  const sumBRL  = brl.reduce((s,x)=>s+(pd(x).spent||0),0);
-  const sumImp  = a.reduce((s,x)=>s+(pd(x).imp||0),0);
-  const sumMsgs = brandList().reduce((s,b)=>s+b.msgs,0);
-
-  const arsMon = Array(12).fill(0);
-  ars.forEach(x=>(x.monthly||[]).forEach(m=>{arsMon[MESES_IDX[m.m]??0]+=m.spent}));
-  const brlMon = Array(12).fill(0);
-  brl.forEach(x=>(x.monthly||[]).forEach(m=>{brlMon[MESES_IDX[m.m]??0]+=m.spent}));
-  const impMon = Array(12).fill(0);
-  a.forEach(x=>(x.monthly||[]).forEach(m=>{impMon[MESES_IDX[m.m]??0]+=m.imp}));
-
-  const kpis = [
-    {label:'Inversión ARS',    value:fmtARS(sumARS), accent:'#c2f74b', sub:'cuentas AR', spark:arsMon.slice(0,6)},
-    {label:'Inversión BRL',    value:fmtBRL(sumBRL), accent:'#ff8a4c', sub:'Alex Sopran BR', spark:brlMon.slice(0,6)},
-    {label:'Impresiones',      value:fmtM(sumImp),   accent:'#5b9dff', sub:'4 cuentas', spark:impMon.slice(0,6)},
-    {label:'Mensajes WhatsApp',value:fmtN(sumMsgs),  accent:'#2fe6b0', sub:'conversaciones', spark:[30,35,40,38,52,60]},
-  ];
-
-  el.innerHTML = kpis.map(k=>`
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <span class="kpi-label">${k.label}</span>
-        <span class="kpi-dot" style="background:${k.accent};box-shadow:0 0 8px ${k.accent}55"></span>
-      </div>
-      <div class="kpi-mid">
-        <span class="kpi-val">${k.value}</span>
-        <svg width="64" height="22" viewBox="0 0 64 22" style="overflow:visible;flex-shrink:0">
-          <polyline points="${sparkPath(k.spark)}" fill="none" stroke="${k.accent}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </div>
-      <div class="kpi-bot">
-        <span class="kpi-delta" style="color:#9fe870;background:rgba(159,232,112,.12)">▲ real</span>
-        <span class="kpi-sub">${k.sub}</span>
-      </div>
-    </div>`).join('');
-}
-
-// ════════════════════════════════════════════════════
-// RENDER — CUENTAS
-// ════════════════════════════════════════════════════
-function renderAccounts() {
-  const el = document.getElementById('panel-acc');
-  const items = accs().map(a => {
-    const d  = pd(a);
-    const st = accStatus(a);
-    const pct = Math.min(100, Math.round(d.spent/(ACC_BUDGETS[a.id]||20000000)*100));
-    const col = a.color||'#7c827c';
-    const ini = a.name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
-    const gastoFmt = a.currency==='BRL' ? fmtBRL(d.spent) : fmtARS(d.spent);
-    return `<div class="acc-item">
-      <div class="acc-top">
-        <div class="acc-avatar" style="background:${hx(col,.15)};color:${col}">${ini}</div>
-        <div class="acc-info">
-          <span class="acc-name">${a.name}</span>
-          <span class="acc-cur">${a.currency}</span>
-        </div>
-        <span class="acc-status" style="color:${st.c};background:${hx(st.c,.13)}">
-          <span class="acc-status-dot" style="background:${st.c}"></span>${st.label}
-        </span>
-      </div>
-      <div class="acc-row2">
-        <div class="acc-gasto">
-          <span class="acc-gasto-lbl">Gasto período</span>
-          <span class="acc-gasto-val">${gastoFmt}</span>
-        </div>
-        <div class="acc-stats">
-          <div class="acc-stat"><span class="acc-stat-lbl">Impres.</span><span class="acc-stat-val">${fmtM(d.imp)}</span></div>
-          <div class="acc-stat"><span class="acc-stat-lbl">Clicks</span><span class="acc-stat-val">${fmtN(d.clicks)}</span></div>
+        <div class="panel-brands">
+          <div class="card">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title">Mensajes por marca</div>
+                <div class="card-sub">Período seleccionado</div>
+              </div>
+            </div>
+            <div id="brand-list" class="brand-list"></div>
+          </div>
         </div>
       </div>
-      <div>
-        <div class="acc-bar-bg"><div class="acc-bar-fill" style="width:${pct}%;background:${col}"></div></div>
-      </div>
-    </div>`;
-  }).join('');
 
-  el.innerHTML = `<div class="card">
-    <div class="card-hdr">
-      <div><div class="card-title">Cuentas</div><div class="card-sub">Gasto · clicks · impresiones</div></div>
-      <span class="card-badge">${accs().length}</span>
-    </div>
-    <div class="acc-list">${items}</div>
-  </div>`;
-}
-
-// ════════════════════════════════════════════════════
-// RENDER — GRÁFICO MENSUAL
-// ════════════════════════════════════════════════════
-function renderChart() {
-  const el = document.getElementById('panel-chart');
-  const a  = accs();
-  const accData = a.map(x => {
-    const byM = Array(12).fill(0);
-    (x.monthly||[]).forEach(m=>{ byM[MESES_IDX[m.m]??0]+=m.spent; });
-    return { name:x.name, color:x.color||'#7c827c', vals:byM };
-  });
-  const totals  = MESES.map((_,i)=>accData.reduce((s,x)=>s+x.vals[i],0));
-  const maxTotal = Math.max(...totals)||1;
-  const chartH   = 178;
-
-  const legend = a.map(x=>
-    `<span class="chart-legend-item"><span class="chart-legend-dot" style="background:${x.color||'#7c827c'}"></span>${x.name.split(' ')[0]}</span>`
-  ).join('');
-
-  const cols = MESES.map((lbl,i) => {
-    const segs = accData.map(x=>{
-      const h = Math.max(2, Math.round(x.vals[i]/maxTotal*chartH));
-      return `<div class="chart-seg" style="height:${h}px;background:${x.color}"></div>`;
-    }).join('');
-    return `<div class="chart-col" data-i="${i}">
-      <div class="chart-col-inner">
-        <div class="chart-tooltip">${fmtARS(totals[i])}</div>
-        <div class="chart-bar">${segs}</div>
-      </div>
-      <span class="chart-lbl">${lbl}</span>
-    </div>`;
-  }).join('');
-
-  el.innerHTML = `<div class="card">
-    <div class="card-hdr">
-      <div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="card-title">Inversión mensual</span>
-          <span style="font-size:10px;font-weight:700;color:var(--lime);background:rgba(194,247,75,.12);padding:2px 8px;border-radius:99px">2026</span>
+      <!-- PANELS FILA 2 -->
+      <div class="panels-bottom">
+        <div class="panel-exc">
+          <div class="card">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title">Top excursiones</div>
+                <div class="card-sub">Por mensajes generados</div>
+              </div>
+            </div>
+            <div id="exc-list" class="exc-list"></div>
+          </div>
         </div>
-        <div class="card-sub">Gasto por cuenta · ARS</div>
-      </div>
-      <div class="chart-legend">${legend}</div>
-    </div>
-    <div class="chart-wrap">${cols}</div>
-  </div>`;
 
-  el.querySelectorAll('.chart-col').forEach(col => {
-    const tip = col.querySelector('.chart-tooltip');
-    col.addEventListener('mouseenter',()=>{ if(tip) tip.style.display=''; });
-    col.addEventListener('mouseleave',()=>{ if(tip) tip.style.display='none'; });
-  });
-}
-
-// ════════════════════════════════════════════════════
-// RENDER — MARCAS
-// ════════════════════════════════════════════════════
-function openDrawer(name) { setState({drawer:name}); }
-function closeDrawer()    { setState({drawer:null}); }
-
-function renderBrands() {
-  const el     = document.getElementById('panel-brands');
-  const brands = brandList().slice(0,12);
-  const maxM   = brands[0]?.msgs||1;
-
-  const rows = brands.map((b,i) => {
-    const col  = BRAND_COLORS[b.name]||'#7c827c';
-    const code = BRAND_CODES[b.name]||b.name.slice(0,3).toUpperCase();
-    return `<div class="brand-row" onclick="openDrawer(${JSON.stringify(b.name)})">
-      <span class="brand-rank">${i+1}</span>
-      <span class="brand-chip" style="color:${col};background:${hx(col,.15)}">${code}</span>
-      <div class="brand-info">
-        <div class="brand-name-row">
-          <span class="brand-name">${b.name}</span>
-          <span class="brand-msgs">${fmtN(b.msgs)}</span>
+        <div class="panel-table">
+          <div class="card">
+            <div class="card-hdr">
+              <div>
+                <div class="card-title">Detalle de campañas</div>
+                <div class="card-sub">Mensajes · Inversión · CPL</div>
+              </div>
+            </div>
+            <div id="table-body"></div>
+            <div class="ver-mas-wrap">
+              <button id="ver-mas-btn" class="ver-mas-btn" onclick="window.toggleTable()" style="display:none">Ver más</button>
+            </div>
+          </div>
         </div>
-        <div class="brand-bar"><div class="brand-bar-fill" style="width:${Math.max(5,Math.round(b.msgs/maxM*100))}%;background:${col}"></div></div>
       </div>
-    </div>`;
-  }).join('');
+    </div><!-- /content -->
+  </div><!-- /shell -->
 
-  el.innerHTML = `<div class="card">
-    <div class="card-hdr">
-      <div><div class="card-title">Mensajes por marca</div><div class="card-sub">Tocá para ver detalle</div></div>
-      <span class="card-badge">Top 12</span>
-    </div>
-    <div class="brand-list">${rows}</div>
-  </div>`;
-}
-
-// ════════════════════════════════════════════════════
-// RENDER — EXCURSIONES (panel izq.)
-// ════════════════════════════════════════════════════
-function renderExcursions() {
-  const el     = document.getElementById('panel-exc');
-  const sorted = [...BY_EXCURSION].sort((a,b)=>b.msgs-a.msgs).slice(0,10);
-  const maxM   = sorted[0]?.msgs||1;
-
-  const rows = sorted.map(e=>
-    `<div class="exc-row">
-      <span class="exc-name">${e.name}</span>
-      <div class="exc-bar-wrap"><div class="exc-bar-fill" style="width:${Math.max(5,Math.round(e.msgs/maxM*100))}%"></div></div>
-      <span class="exc-msgs">${fmtN(e.msgs)}</span>
-    </div>`
-  ).join('');
-
-  el.innerHTML = `<div class="card">
-    <div class="card-hdr">
-      <div><div class="card-title">Top excursiones</div><div class="card-sub">Por mensajes generados en el período</div></div>
-    </div>
-    <div class="exc-list">${rows}</div>
-  </div>`;
-}
-
-// ════════════════════════════════════════════════════
-// RENDER — TABLA DETALLE (con "Ver más")
-// ════════════════════════════════════════════════════
-const TBL_COLS = [
-  {key:'excursion',label:'Excursión',   right:false, sort:true},
-  {key:'marcas',   label:'Marcas',      right:false, sort:false},
-  {key:'mensajes', label:'Mensajes',    right:true,  sort:true},
-  {key:'clicks',   label:'Clicks',      right:true,  sort:true},
-  {key:'cpl',      label:'CPL Prom.',   right:true,  sort:false},
-];
-
-function toggleSort(k) {
-  setState(s => s.sortKey===k ? {sortDir:s.sortDir==='desc'?'asc':'desc'} : {sortKey:k,sortDir:'desc'});
-}
-
-function toggleTable() {
-  tableExpanded = !tableExpanded;
-  renderTable();
-}
-
-function renderTable() {
-  const el  = document.getElementById('panel-table');
-  const cpl = globalCPL();
-
-  const km = {mensajes:'msgs',clicks:'clicks'};
-  const dir = S.sortDir==='desc' ? -1 : 1;
-  const all = [...BY_EXCURSION].sort((a,b) => {
-    if (S.sortKey==='excursion') return a.name.localeCompare(b.name)*dir;
-    const f = km[S.sortKey]||'msgs';
-    return ((a[f]||0)-(b[f]||0))*dir;
-  });
-
-  const shown    = tableExpanded ? all : all.slice(0, TABLE_ROWS_INIT);
-  const restante = all.length - TABLE_ROWS_INIT;
-
-  const head = TBL_COLS.map(c => {
-    const active = S.sortKey===c.key;
-    const arrow  = active ? (S.sortDir==='desc'?'▼':'▲') : '';
-    const cls    = `tbl-hcell${active?' active':''}${c.right?' right':''}${!c.sort?' no-sort':''}`;
-    return `<div class="${cls}"${c.sort?` onclick="toggleSort('${c.key}')"`:''}>${c.label}${arrow?` <span style="font-size:9px">${arrow}</span>`:''}</div>`;
-  }).join('');
-
-  const rows = shown.map(e => {
-    const tags     = e.brands.slice(0,3).map(b=>`<span class="tbl-tag">${BRAND_CODES[b.name]||b.name.slice(0,3)}</span>`).join('');
-    const cplStr   = cpl>0 ? fmtARS(Math.round(cpl)) : '—';
-    return `<div class="tbl-row">
-      <span class="tbl-cell">${e.name}</span>
-      <div class="tbl-tags">${tags}</div>
-      <span class="tbl-mono">${fmtN(e.msgs)}</span>
-      <span class="tbl-mono">${fmtN(e.clicks)}</span>
-      <span class="tbl-cpl">${cplStr}</span>
-    </div>`;
-  }).join('');
-
-  const verMasBtn = !tableExpanded
-    ? `<div class="ver-mas-wrap">
-        <button class="ver-mas-btn" onclick="toggleTable()">Ver ${restante} excursiones más ↓</button>
-       </div>`
-    : `<div class="ver-mas-wrap">
-        <button class="ver-mas-btn" onclick="toggleTable()">Ver menos ↑</button>
-       </div>`;
-
-  el.innerHTML = `<div class="card">
-    <div class="card-hdr">
-      <div><div class="card-title">Detalle por excursión</div><div class="card-sub">Tocá una columna para ordenar</div></div>
-      <span class="card-badge">${BY_EXCURSION.length} excursiones</span>
-    </div>
-    <div class="tbl-head">${head}</div>
-    <div class="tbl-body">${rows}</div>
-    ${verMasBtn}
-  </div>`;
-}
-
-// ════════════════════════════════════════════════════
-// RENDER — DRAWER
-// ════════════════════════════════════════════════════
-function renderDrawer() {
-  const overlay = document.getElementById('drawer-overlay');
-  if (!S.drawer) { overlay.style.display='none'; return; }
-
-  const bName  = S.drawer;
-  const color  = BRAND_COLORS[bName]||'#7c827c';
-  const code   = BRAND_CODES[bName]||bName.slice(0,3).toUpperCase();
-  const bMsgs  = brandList().find(b=>b.name===bName)?.msgs||0;
-  const bExcs  = BY_EXCURSION
-    .filter(e=>e.brands.some(b=>b.name===bName))
-    .sort((a,b)=>{
-      const am=a.brands.find(b=>b.name===bName)?.msgs||0;
-      const bm=b.brands.find(b=>b.name===bName)?.msgs||0;
-      return bm-am;
-    });
-  const maxExc = Math.max(...bExcs.map(e=>e.brands.find(b=>b.name===bName)?.msgs||0),1);
-  const period = PERIODS.find(p=>p.id===S.period)?.label||'';
-
-  const items = bExcs.map(e => {
-    const m   = e.brands.find(b=>b.name===bName)?.msgs||0;
-    const pct = Math.round(m/maxExc*100);
-    return `<div class="drawer-exc-item">
-      <div class="drawer-exc-top">
-        <span class="drawer-exc-name">${e.name}</span>
-        <span class="drawer-exc-msgs">${fmtN(m)}</span>
-      </div>
-      <div class="drawer-exc-bar"><div class="drawer-exc-fill" style="width:${pct}%"></div></div>
-    </div>`;
-  }).join('');
-
-  document.getElementById('drawer-content').innerHTML = `
-    <div class="drawer-hdr">
-      <span class="drawer-chip" style="color:${color};background:${hx(color,.16)}">${code}</span>
-      <div class="drawer-info">
-        <span class="drawer-name">${bName}</span>
-        <span class="drawer-sub-txt">Detalle por excursión · ${period}</span>
-      </div>
-      <button class="drawer-x" onclick="closeDrawer()">✕</button>
-    </div>
-    <div class="drawer-stats">
-      <div class="drawer-stat">
-        <div class="drawer-stat-lbl">Mensajes totales</div>
-        <div class="drawer-stat-val">${fmtN(bMsgs)}</div>
-      </div>
-      <div class="drawer-stat">
-        <div class="drawer-stat-lbl">Excursiones</div>
-        <div class="drawer-stat-val" style="color:${color}">${bExcs.length}</div>
-      </div>
-    </div>
-    <div class="drawer-exc-title">Mensajes por excursión</div>
-    <div class="drawer-exc-list">${items}</div>`;
-
-  overlay.style.display = 'flex';
-}
-
-// ════════════════════════════════════════════════════
-// RENDER ALL + INIT
-// ════════════════════════════════════════════════════
-function renderAll() {
-  renderKPIs();
-  renderAccounts();
-  renderChart();
-  renderBrands();
-  renderExcursions();
-  renderTable();
-  renderDrawer();
-}
-
-function init() {
-  renderPeriodSeg();
-  updateDateText();
-  showLoading(true);
-  loadMetaData();
-}
-
-document.addEventListener('DOMContentLoaded', init);
-</script>
+  <script type="module" src="/src/main.js"></script>
 </body>
 </html>
