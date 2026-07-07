@@ -2,3 +2,4 @@
 config.js
 .temp_*
 node_modules/
+dist/
