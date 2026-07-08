@@ -3,10 +3,13 @@ import type { LoadedData } from '@/types';
 
 const N8N_API_URL = 'https://n8ntm.iadventurecentersx.com/webhook/meta-ads-api';
 
-export async function loadAll(period: string): Promise<LoadedData> {
+export async function loadAll(period: string, accessToken: string): Promise<LoadedData> {
   const res = await fetch(N8N_API_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
     body: JSON.stringify({ period }),
   });
   if (!res.ok) throw new Error(`Error al cargar datos del CRM (${res.status})`);
