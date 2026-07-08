@@ -1,0 +1,21 @@
+-- =============================================================================
+-- Migración 006 — Retirar metrics_monthly, consolidar todo en metrics_daily
+-- =============================================================================
+-- Decisión de arquitectura (2026-07-08, sesión 3): tener metrics_daily (granularidad
+-- diaria, solo desde el día que arrancó el sync) y metrics_monthly (agregado mensual,
+-- histórico) como dos tablas separadas generaba dos pipelines con la misma lógica de
+-- clasificación de marca duplicada, con riesgo real de desincronizarse.
+--
+-- Cielo detectó el síntoma: los filtros "7 días" / "Este mes" en el CRM no coincidían
+-- con los números reales de Meta Ads Manager, porque metrics_daily no tenía historial
+-- anterior al día del primer sync.
+--
+-- Fix de fondo: metrics_daily pasa a tener historial diario real desde enero (via el
+-- workflow "MetaAds - Backfill Diario", que reemplaza a "MetaAds - Backfill Mensual"),
+-- así que TODOS los filtros de período (incluido el gráfico anual "Mensajes por mes")
+-- leen de la misma tabla — una sola fuente de verdad.
+--
+-- Aplicada directo vía Supabase MCP execute_sql el 2026-07-08 (sesión 3).
+-- =============================================================================
+
+drop table if exists meta_ads.metrics_monthly;

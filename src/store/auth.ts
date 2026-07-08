@@ -19,6 +19,8 @@ async function loadProfile(session: Session | null) {
   return fetchPlatformUser(session.user.id);
 }
 
+let authListenerRegistered = false;
+
 export const useAuthStore = create<AuthState>((set) => ({
   session: null,
   profile: null,
@@ -30,6 +32,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       const profile = await loadProfile(data.session);
       set({ session: data.session, profile, status: data.session ? 'signedIn' : 'signedOut' });
     });
+
+    if (authListenerRegistered) return;
+    authListenerRegistered = true;
 
     supabase.auth.onAuthStateChange(async (_event, session) => {
       const profile = await loadProfile(session);
