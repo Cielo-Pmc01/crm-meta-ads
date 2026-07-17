@@ -1,7 +1,7 @@
 import { MESSAGES_OBJECTIVES } from '@/config/brands';
 import type { LoadedData } from '@/types';
 
-const N8N_API_URL = 'https://n8ntm.iadventurecentersx.com/webhook/meta-ads-api';
+const N8N_API_URL = import.meta.env.VITE_N8N_META_ADS_URL;
 
 export async function loadAll(period: string, accessToken: string): Promise<LoadedData> {
   const res = await fetch(N8N_API_URL, {
