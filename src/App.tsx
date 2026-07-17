@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '@/store';
+import { useAuthStore } from '@/store/auth';
 import { loadAll, exportCSV } from '@/services/metaApi';
 import { PERIODS } from '@/config/brands';
+import { LoginScreen } from '@/components/auth/LoginScreen';
 
 import { KPIGrid }          from '@/components/dashboard/KPIGrid';
 import { AccountsPanel }    from '@/components/dashboard/AccountsPanel';
@@ -21,14 +23,17 @@ export function App() {
     setLoading, setData,
   } = useStore();
 
+  const { status, session, profile, signOut } = useAuthStore();
+
   const syncInfoRef = useRef<HTMLSpanElement>(null);
 
   async function refresh(p = period) {
+    if (!session) return;
     setLoading(true);
     const btn = document.getElementById('sync-btn') as HTMLButtonElement | null;
     if (btn) { btn.disabled = true; btn.textContent = 'Actualizando…'; }
     try {
-      const result = await loadAll(p);
+      const result = await loadAll(p, session.access_token);
       setData(result);
       if (syncInfoRef.current) {
         syncInfoRef.current.textContent = 'Actualizado ' + new Date().toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
@@ -41,7 +46,20 @@ export function App() {
     }
   }
 
-  useEffect(() => { void refresh(period); }, [period]);
+  useEffect(() => { void refresh(period); }, [period, session]);
+
+  if (status === 'loading') {
+    return (
+      <div className="loading-overlay">
+        <div className="loading-spinner" />
+        <div className="loading-text">Cargando…</div>
+      </div>
+    );
+  }
+
+  if (status === 'signedOut') {
+    return <LoginScreen />;
+  }
 
   const isDash = view === 'dashboard';
   const p = PERIODS.find(x => x.key === period) ?? PERIODS[2];
@@ -108,7 +126,18 @@ export function App() {
                 </svg>
                 Exportar CSV
               </button>
-              <div className="avatar">CS</div>
+              <button
+                className="sync-btn"
+                title={`${profile?.email ?? session?.user.email ?? ''} · ${profile?.role ?? 'viewer'}`}
+                onClick={() => void signOut()}
+              >
+                Salir
+              </button>
+              <div className="avatar" title={profile?.email ?? session?.user.email ?? ''}>
+                {(profile?.full_name || profile?.email || session?.user.email || '??')
+                  .slice(0, 2)
+                  .toUpperCase()}
+              </div>
             </div>
           </header>
 

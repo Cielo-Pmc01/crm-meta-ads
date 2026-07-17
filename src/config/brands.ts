@@ -1,6 +1,4 @@
-import type { BrandAccountConfig, Period } from '@/types';
-
-export const API_BASE = 'https://graph.facebook.com';
+import type { Period } from '@/types';
 
 export const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'] as const;
 
@@ -42,32 +40,6 @@ export const BRAND_CODES: Record<string, string> = {
   'Rafting Limay':          'RL',
   'Cabalgatas Bariloche':   'CB',
   'Tur Central':            'TC',
-};
-
-export const ACC_BUDGETS: Record<string, string> = {
-  '585100': 'ARS',
-  '946831': 'ARS',
-  '681859': 'BRL',
-  '488232': 'ARS',
-};
-
-export const BRAND_ACCOUNTS: Record<string, BrandAccountConfig> = {
-  'Centro de Reservas':    { ids:['585100'], campaignFilter: n => /^cdr[\s\-_]/i.test(n) },
-  'Turismo Bariloche':     { ids:['585100'], campaignFilter: n => /^tb[\s\-_]/i.test(n) },
-  'Adventure Center':      { ids:['585100'], campaignFilter: n => /^advc?[\s\-_]/i.test(n) },
-  'Passeios Bariloche':    { ids:['681859'], campaignFilter: n => /passei/i.test(n) },
-  'Bariloche Excursiones': { ids:['585100'], campaignFilter: n => /^be[\s\-_]/i.test(n) },
-  'TB Brasil':             { ids:['681859'], campaignFilter: n => /^tb[\s\-_]/i.test(n) },
-  'Turismo Patagonia':     { ids:['585100','946831'], campaignFilter: n => /^tp[\s\-_]/i.test(n) },
-  'Patagonia Booking':     { ids:['585100','946831','681859'], campaignFilter: n => /^pb[\s\-_]/i.test(n) },
-  'Rafting Adventure':     { ids:['488232'], campaignFilter: n => /^ra[\s\-_]/i.test(n) },
-  'Rafting Bariloche':     { ids:['488232'], campaignFilter: n => /^rb[\s\-_]/i.test(n) },
-  'Rafting Villegas':      { ids:['488232'], campaignFilter: n => /^rv[\s\-_]/i.test(n) },
-  'Rafting Patagonia':     { ids:['488232'], campaignFilter: n => /^rp[\s\-_]/i.test(n) },
-  'Rafting Valle del Manso':{ ids:['488232'], campaignFilter: n => /^rvdm[\s\-_]/i.test(n) },
-  'Rafting Limay':         { ids:['488232'], campaignFilter: n => /^rl[\s\-_]/i.test(n) },
-  'Cabalgatas Bariloche':  { ids:['585100'], campaignFilter: n => /^cb[\s\-_]/i.test(n) },
-  'Tur Central':           { ids:['585100','946831'], campaignFilter: n => /^tc[\s\-_]/i.test(n) },
 };
 
 export const MESSAGES_OBJECTIVES = new Set([

@@ -64,7 +64,3 @@ export interface LoadedData {
   byCampaignObjective: Record<string, string>;
 }
 
-export interface BrandAccountConfig {
-  ids: string[];
-  campaignFilter: (name: string) => boolean;
-}
